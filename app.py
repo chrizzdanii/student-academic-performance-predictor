@@ -1,6 +1,8 @@
 
 from types import SimpleNamespace
 import os
+import re
+from urllib.parse import quote_plus, urlparse, urlunparse
 import joblib
 import numpy as np
 import pandas as pd
@@ -16,7 +18,20 @@ import json
 # Initialize Flask app
 app = Flask(__name__)
 app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'dominion-university-ml-project-2025-secure-key')
-app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get('DATABASE_URL')
+
+
+def sanitize_db_url(url):
+    """Fix DATABASE_URL if the password contains unescaped special characters like @ or ]"""
+    if not url:
+        return url
+    match = re.match(r'^(postgresql(?:\+psycopg2)?://)([^:]+):(.+)@([^@]+)$', url)
+    if match:
+        scheme, user, pwd, hostpart = match.groups()
+        return f"{scheme}{user}:{quote_plus(pwd)}@{hostpart}"
+    return url
+
+
+app.config['SQLALCHEMY_DATABASE_URI'] = sanitize_db_url(os.environ.get('DATABASE_URL'))
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 app.config['UPLOAD_FOLDER'] = '/tmp/uploads'
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024  # 16MB max file size
