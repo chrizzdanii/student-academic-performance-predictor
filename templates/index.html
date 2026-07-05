@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="content-wrapper">
+        <!-- Hero Section -->
+        <div class="text-center py-5">
+            <h1 class="display-3 fw-bold mb-4" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                <i class="bi bi-graph-up-arrow"></i> ML Student Performance Prediction
+            </h1>
+            <p class="lead text-muted mb-5">
+                Advanced Machine Learning System for Predicting Academic Performance<br>
+                <strong>Dominion University</strong> - Department of Computer Science
+            </p>
+        </div>
+
+        <!-- Features Grid -->
+        <div class="row g-4 mb-5">
+            <div class="col-md-4">
+                <div class="card h-100 text-center">
+                    <div class="card-body p-4">
+                        <div class="mb-3">
+                            <i class="bi bi-robot" style="font-size: 4rem; color: #667eea;"></i>
+                        </div>
+                        <h4 class="card-title mb-3">AI-Powered Predictions</h4>
+                        <p class="card-text text-muted">
+                            Utilizes RandomForest machine learning algorithm to predict student academic performance with high accuracy.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card h-100 text-center">
+                    <div class="card-body p-4">
+                        <div class="mb-3">
+                            <i class="bi bi-bar-chart-line" style="font-size: 4rem; color: #764ba2;"></i>
+                        </div>
+                        <h4 class="card-title mb-3">Comprehensive Analytics</h4>
+                        <p class="card-text text-muted">
+                            Rich visualizations and insights into student performance patterns and key factors affecting academic success.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card h-100 text-center">
+                    <div class="card-body p-4">
+                        <div class="mb-3">
+                            <i class="bi bi-people" style="font-size: 4rem; color: #667eea;"></i>
+                        </div>
+                        <h4 class="card-title mb-3">Multi-User System</h4>
+                        <p class="card-text text-muted">
+                            Separate dashboards for lecturers and students with role-based access control and features.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- How It Works -->
+        <div class="card mb-5">
+            <div class="card-header">
+                <h3 class="mb-0"><i class="bi bi-info-circle"></i> How It Works</h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5 class="mb-3"><i class="bi bi-clipboard-data text-primary"></i> Input Factors</h5>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item"><i class="bi bi-check-circle text-success"></i> Study Hours per Week</li>
+                            <li class="list-group-item"><i class="bi bi-check-circle text-success"></i> Class Attendance Percentage</li>
+                            <li class="list-group-item"><i class="bi bi-check-circle text-success"></i> Sleep Hours per Night</li>
+                            <li class="list-group-item"><i class="bi bi-check-circle text-success"></i> Previous Grade Performance</li>
+                            <li class="list-group-item"><i class="bi bi-check-circle text-success"></i> Assignment Average Score</li>
+                            <li class="list-group-item"><i class="bi bi-check-circle text-success"></i> Class Participation Level</li>
+                            <li class="list-group-item"><i class="bi bi-check-circle text-success"></i> Internet Access Availability</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h5 class="mb-3"><i class="bi bi-trophy text-warning"></i> Prediction Outcomes</h5>
+                        <div class="alert alert-danger mb-3">
+                            <strong><i class="bi bi-x-circle"></i> Fail:</strong> High risk of academic failure. Intervention recommended.
+                        </div>
+                        <div class="alert alert-success mb-3">
+                            <strong><i class="bi bi-check-circle"></i> Pass:</strong> Expected to meet minimum requirements for course completion.
+                        </div>
+                        <div class="alert alert-warning mb-0">
+                            <strong><i class="bi bi-star-fill"></i> Distinction:</strong> Outstanding performance predicted with high probability.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CTA Buttons -->
+        <div class="text-center py-5">
+            <h3 class="mb-4">Get Started Today</h3>
+            <div class="d-flex justify-content-center gap-3 flex-wrap">
+                <a href="{{ url_for('login') }}" class="btn btn-primary btn-lg">
+                    <i class="bi bi-box-arrow-in-right"></i> Login
+                </a>
+                <a href="{{ url_for('register') }}" class="btn btn-success btn-lg">
+                    <i class="bi bi-person-plus"></i> Register as Student
+                </a>
+                <a href="{{ url_for('register_lecturer') }}" class="btn btn-info btn-lg text-white">
+                    <i class="bi bi-person-badge"></i> Register as Lecturer
+                </a>
+                <a href="{{ url_for('download_template') }}" class="btn btn-warning btn-lg text-white">
+                    <i class="bi bi-download"></i> Download Template
+                </a>
+            </div>
+        </div>
+
+        <!-- About Section -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="mb-0"><i class="bi bi-book"></i> About This Project</h3>
+            </div>
+            <div class="card-body">
+                <p class="lead">
+                    This Machine Learning-based Student Performance Prediction System is a final year project 
+                    developed for Dominion University's Computer Science Department.
+                </p>
+                <p>
+                    The system leverages advanced machine learning algorithms (RandomForest Classifier) to analyze 
+                    multiple behavioral and academic factors that influence student performance. By processing 
+                    data such as study habits, attendance patterns, sleep quality, and past academic records, 
+                    the system can accurately predict whether a student is likely to fail, pass, or achieve 
+                    distinction in their courses.
+                </p>
+                <p class="mb-0">
+                    <strong>Key Benefits:</strong> Early intervention for at-risk students, data-driven academic 
+                    counseling, performance trend analysis, and evidence-based educational policy making.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

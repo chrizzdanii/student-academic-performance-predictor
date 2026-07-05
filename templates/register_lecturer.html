@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block title %}Lecturer Registration{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center mt-5">
+        <div class="col-md-8 col-lg-6">
+            <div class="content-wrapper">
+                <div class="text-center mb-4">
+                    <i class="bi bi-person-badge" style="font-size: 4rem; color: #3b82f6;"></i>
+                    <h2 class="mt-3 fw-bold">Lecturer Registration</h2>
+                    <p class="text-muted">Create a new lecturer account</p>
+                </div>
+
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i>
+                    <strong>Note:</strong> You need a valid registration code to create a lecturer account. 
+                    Contact the system administrator if you don't have one.
+                </div>
+
+                <form method="POST" action="{{ url_for('register_lecturer') }}" id="lecturerRegisterForm">
+                    <div class="mb-3">
+                        <label for="staff_id" class="form-label">
+                            <i class="bi bi-person-badge"></i> Staff ID / Lecturer ID *
+                        </label>
+                        <input type="text" class="form-control" id="staff_id" 
+                               name="staff_id" placeholder="e.g., LEC001, STAFF-2025-001" required autofocus>
+                        <div class="form-text">This will be used as your login ID</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="name" class="form-label">
+                            <i class="bi bi-person"></i> Full Name *
+                        </label>
+                        <input type="text" class="form-control" id="name" 
+                               name="name" placeholder="Enter your full name" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="email" class="form-label">
+                            <i class="bi bi-envelope"></i> Email Address *
+                        </label>
+                        <input type="email" class="form-control" id="email" 
+                               name="email" placeholder="your.email@dominion.edu" required>
+                        <div class="form-text">Use your official Dominion University email</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="department" class="form-label">
+                            <i class="bi bi-building"></i> Department *
+                        </label>
+                        <select class="form-select" id="department" name="department" required>
+                            <option value="">-- Select Department --</option>
+                            <option value="Computer Science">Computer Sciences</option>
+                            <option value="Chemical Sciences">Chemical Sciences</option>
+                            <option value="Biological Sciences">Biological Sciences</option>
+                            <option value="Mass Communication">Mass Communication</option>
+                            <option value="Criminology">Criminology</option>
+                            <option value="Management Sciences">Management Sciences</option>
+                            <option value="Nursing">Nursing</option>
+                            <option value="Medical Laboratory Science">Medical Laboratory Science</option>
+                            <option value="Public Health">Public Health</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="password" class="form-label">
+                            <i class="bi bi-lock"></i> Password *
+                        </label>
+                        <input type="password" class="form-control" id="password" 
+                               name="password" placeholder="Minimum 8 characters" required minlength="8">
+                        <div class="form-text">Password must be at least 8 characters long</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="confirm_password" class="form-label">
+                            <i class="bi bi-lock-fill"></i> Confirm Password *
+                        </label>
+                        <input type="password" class="form-control" id="confirm_password" 
+                               name="confirm_password" placeholder="Re-enter your password" required minlength="8">
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="registration_code" class="form-label">
+                            <i class="bi bi-key"></i> Registration Code *
+                        </label>
+                        <input type="text" class="form-control" id="registration_code" 
+                               name="registration_code" placeholder="Enter the registration code" required>
+                        <div class="form-text">
+                            <strong>Hint:</strong> The registration code is provided by the system administrator. 
+                            For this project
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 btn-lg mb-3">
+                        <i class="bi bi-person-plus"></i> Create Lecturer Account
+                    </button>
+
+                    <div class="text-center">
+                        <p class="text-muted mb-0">
+                            Already have an account? 
+                            <a href="{{ url_for('login') }}" class="text-primary fw-bold">Login here</a>
+                        </p>
+                        <p class="text-muted mb-0 mt-2">
+                            Are you a student? 
+                            <a href="{{ url_for('register') }}" class="text-success fw-bold">Register as Student</a>
+                        </p>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Client-side password validation
+    document.getElementById('lecturerRegisterForm').addEventListener('submit', function(e) {
+        const password = document.getElementById('password').value;
+        const confirmPassword = document.getElementById('confirm_password').value;
+        
+        if (password !== confirmPassword) {
+            e.preventDefault();
+            alert('Passwords do not match!');
+            document.getElementById('confirm_password').focus();
+        }
+        
+        if (password.length < 8) {
+            e.preventDefault();
+            alert('Password must be at least 8 characters long!');
+            document.getElementById('password').focus();
+        }
+    });
+</script>
+{% endblock %}

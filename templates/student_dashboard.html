@@ -1,0 +1,266 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="content-wrapper">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3 mb-4">
+                <div class="sidebar">
+                    <div class="text-center mb-4">
+                        <div class="mb-2" style="font-size: 4rem; color: #667eea;">
+                            <i class="bi bi-person-circle"></i>
+                        </div>
+                        <h5 class="mb-1">{{ user.name }}</h5>
+                        <p class="text-muted mb-0">{{ user.matric_no }}</p>
+                        <span class="badge bg-info mt-2">Student</span>
+                    </div>
+
+                    <nav class="nav flex-column">
+                        <a class="nav-link active" href="{{ url_for('student_dashboard') }}">
+                            <i class="bi bi-speedometer2"></i> Dashboard
+                        </a>
+                        <a class="nav-link" href="{{ url_for('student_predict') }}">
+                            <i class="bi bi-graph-up-arrow"></i> New Prediction
+                        </a>
+                        <a class="nav-link" href="{{ url_for('student_history') }}">
+                            <i class="bi bi-clock-history"></i> History
+                        </a>
+                    </nav>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-9">
+                <h2 class="mb-4 fw-bold">
+                    <i class="bi bi-speedometer2"></i> My Dashboard
+                </h2>
+
+                <!-- Statistics Cards -->
+                <div class="row g-4 mb-4">
+                    <div class="col-md-3">
+                        <div class="card stat-card">
+                            <div class="card-body">
+                                <div class="stat-number" style="color: #667eea;">{{ stats.total }}</div>
+                                <div class="stat-label">Total Predictions</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="card stat-card success">
+                            <div class="card-body">
+                                <div class="stat-number text-success">{{ stats.pass }}</div>
+                                <div class="stat-label">Pass Predictions</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="card stat-card danger">
+                            <div class="card-body">
+                                <div class="stat-number text-danger">{{ stats.fail }}</div>
+                                <div class="stat-label">Fail Predictions</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="card stat-card warning">
+                            <div class="card-body">
+                                <div class="stat-number text-warning">{{ stats.distinction }}</div>
+                                <div class="stat-label">Distinctions</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Latest Prediction -->
+                {% if latest %}
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h4 class="mb-0"><i class="bi bi-star"></i> Latest Prediction</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h3 class="mb-3">
+                                    <span class="badge badge-{{ latest.predicted_label|lower }}">
+                                        {{ latest.predicted_label }}
+                                    </span>
+                                </h3>
+                               <p class="text-muted mb-2">
+    <i class="bi bi-person-badge"></i>
+    Predicted by: {{ latest.lecturer_name }}
+</p>
+                                <p class="text-muted mb-2">
+                                    <i class="bi bi-calendar"></i> {{ latest.created_at.strftime('%B %d, %Y at %I:%M %p') }}
+                                </p>
+                                
+                                <div class="mt-4">
+                                    <h6 class="mb-3">Probabilities:</h6>
+                                    <div class="mb-3">
+                                        <div class="d-flex justify-content-between mb-1">
+                                            <span>Fail</span>
+                                            <span>{{ "%.1f"|format(latest.prob_fail * 100) }}%</span>
+                                        </div>
+                                        <div class="progress" style="height: 25px; border-radius: 10px;">
+                                            <div class="progress-bar bg-danger" role="progressbar" 
+                                                 style="width: {{ latest.prob_fail * 100 }}%">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <div class="d-flex justify-content-between mb-1">
+                                            <span>Pass</span>
+                                            <span>{{ "%.1f"|format(latest.prob_pass * 100) }}%</span>
+                                        </div>
+                                        <div class="progress" style="height: 25px; border-radius: 10px;">
+                                            <div class="progress-bar bg-success" role="progressbar" 
+                                                 style="width: {{ latest.prob_pass * 100 }}%">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <div class="d-flex justify-content-between mb-1">
+                                            <span>Distinction</span>
+                                            <span>{{ "%.1f"|format(latest.prob_distinction * 100) }}%</span>
+                                        </div>
+                                        <div class="progress" style="height: 25px; border-radius: 10px;">
+                                            <div class="progress-bar bg-warning" role="progressbar" 
+                                                 style="width: {{ latest.prob_distinction * 100 }}%">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <h6 class="mb-3">Input Factors:</h6>
+                                <div class="list-group">
+                                    <div class="list-group-item d-flex justify-content-between">
+                                        <span><i class="bi bi-clock text-primary"></i> Study Hours</span>
+                                        <strong>{{ latest.study_hours }} hrs/week</strong>
+                                    </div>
+                                    <div class="list-group-item d-flex justify-content-between">
+                                        <span><i class="bi bi-calendar-check text-success"></i> Attendance</span>
+                                        <strong>{{ latest.attendance }}%</strong>
+                                    </div>
+                                    <div class="list-group-item d-flex justify-content-between">
+                                        <span><i class="bi bi-moon text-info"></i> Sleep Hours</span>
+                                        <strong>{{ latest.sleep_hours }} hrs/night</strong>
+                                    </div>
+                                    <div class="list-group-item d-flex justify-content-between">
+                                        <span><i class="bi bi-trophy text-warning"></i> Past Grade</span>
+                                        <strong>{{ latest.past_grade }}%</strong>
+                                    </div>
+                                    <div class="list-group-item d-flex justify-content-between">
+                                        <span><i class="bi bi-file-text text-primary"></i> Assignments Avg</span>
+                                        <strong>{{ latest.assignments_avg }}%</strong>
+                                    </div>
+                                    <div class="list-group-item d-flex justify-content-between">
+                                        <span><i class="bi bi-chat-dots text-success"></i> Participation</span>
+                                        <strong>{{ latest.participation }}/10</strong>
+                                    </div>
+                                    <div class="list-group-item d-flex justify-content-between">
+                                        <span><i class="bi bi-wifi text-info"></i> Internet Access</span>
+                                        <strong>{{ 'Yes' if latest.internet_access == 1 else 'No' }}</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Chart -->
+                {% if predictions %}
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h4 class="mb-0"><i class="bi bi-bar-chart"></i> Performance Trend</h4>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Quick Actions -->
+                <div class="card">
+                    <div class="card-header">
+                        <h4 class="mb-0"><i class="bi bi-lightning"></i> Quick Actions</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <a href="{{ url_for('student_predict') }}" class="btn btn-primary w-100">
+                                    <i class="bi bi-plus-circle"></i> New Prediction
+                                </a>
+                            </div>
+                            <div class="col-md-4">
+                                <a href="{{ url_for('student_history') }}" class="btn btn-info w-100 text-white">
+                                    <i class="bi bi-clock-history"></i> View History
+                                </a>
+                            </div>
+                            <div class="col-md-4">
+                                <a href="{{ url_for('download_template') }}" class="btn btn-warning w-100 text-white">
+                                    <i class="bi bi-download"></i> Download Template
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if predictions %}
+<script>
+    // Trend Chart
+    const ctx = document.getElementById('trendChart').getContext('2d');
+    const predictions = {{ predictions | tojson }};
+    
+    const labelCounts = {
+        'Fail': 0,
+        'Pass': 0,
+        'Distinction': 0
+    };
+    
+    predictions.forEach(p => {
+        labelCounts[p.predicted_label]++;
+    });
+    
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Fail', 'Pass', 'Distinction'],
+            datasets: [{
+                data: [labelCounts['Fail'], labelCounts['Pass'], labelCounts['Distinction']],
+                backgroundColor: ['#ef4444', '#22c55e', '#f59e0b'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        font: {
+                            size: 14
+                        },
+                        padding: 20
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endif %}
+{% endblock %}

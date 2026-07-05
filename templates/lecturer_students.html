@@ -1,0 +1,274 @@
+{% extends "base.html" %}
+
+{% block title %}Student Records{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="content-wrapper">
+        <h2 class="mb-4 fw-bold">
+            <i class="bi bi-table"></i> All Student Predictions
+        </h2>
+
+        <!-- Filters and Actions -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <form method="GET" action="{{ url_for('lecturer_students') }}" class="row g-3">
+                    <div class="col-md-4">
+                        <label for="search" class="form-label"><i class="bi bi-search"></i> Search Matric No</label>
+                        <input type="text" class="form-control" id="search" name="search" 
+                               value="{{ search }}" placeholder="e.g., DU/CSC/21/001">
+                    </div>
+
+                    <div class="col-md-3">
+                        <label for="label" class="form-label"><i class="bi bi-filter"></i> Filter by Result</label>
+                        <select class="form-select" id="label" name="label">
+                            <option value="">All Results</option>
+                            <option value="Fail" {% if label_filter == 'Fail' %}selected{% endif %}>Fail</option>
+                            <option value="Pass" {% if label_filter == 'Pass' %}selected{% endif %}>Pass</option>
+                            <option value="Distinction" {% if label_filter == 'Distinction' %}selected{% endif %}>Distinction</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-2">
+                        <label for="sort" class="form-label"><i class="bi bi-sort-down"></i> Sort By</label>
+                        <select class="form-select" id="sort" name="sort">
+                            <option value="created_at" {% if sort_by == 'created_at' %}selected{% endif %}>Date</option>
+                            <option value="matric_no" {% if sort_by == 'matric_no' %}selected{% endif %}>Matric No</option>
+                            <option value="predicted_label" {% if sort_by == 'predicted_label' %}selected{% endif %}>Prediction</option>
+                            <option value="attendance" {% if sort_by == 'attendance' %}selected{% endif %}>Attendance</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-1">
+                        <label for="order" class="form-label">Order</label>
+                        <select class="form-select" id="order" name="order">
+                            <option value="desc" {% if order == 'desc' %}selected{% endif %}>↓ Desc</option>
+                            <option value="asc" {% if order == 'asc' %}selected{% endif %}>↑ Asc</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-funnel"></i> Apply
+                        </button>
+                    </div>
+                </form>
+
+                <div class="mt-3 d-flex gap-2 flex-wrap">
+                    <a href="{{ url_for('lecturer_export') }}" class="btn btn-success">
+                        <i class="bi bi-download"></i> Export to Excel
+                    </a>
+                    <button type="button" class="btn btn-danger" onclick="bulkDelete()" id="bulkDeleteBtn" disabled>
+                        <i class="bi bi-trash"></i> Delete Selected
+                    </button>
+                    <a href="{{ url_for('lecturer_students') }}" class="btn btn-secondary">
+                        <i class="bi bi-arrow-clockwise"></i> Reset Filters
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Table -->
+        {% if predictions|length > 0 %}
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4 class="mb-0"><i class="bi bi-list-ul"></i> Records</h4>
+                <span class="badge bg-primary">{{ predictions|length }} results</span>
+            </div>
+            <div class="card-body">
+                <form id="bulkDeleteForm" method="POST" action="{{ url_for('bulk_delete') }}">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>
+                                        <input type="checkbox" id="selectAll" onchange="toggleSelectAll()">
+                                    </th>
+                                    <th>Matric No</th>
+                                    <th>Prediction</th>
+                                    <th>Attendance</th>
+                                    <th>Study Hrs</th>
+                                    <th>Past Grade</th>
+                                    <th>Confidence</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for pred in predictions %}
+                                <tr>
+                                    <td>
+                                        <input type="checkbox" name="prediction_ids[]" value="{{ pred.id }}" 
+                                               class="predCheckbox" onchange="updateBulkDeleteBtn()">
+                                    </td>
+                                    <td><strong>{{ pred.matric_no }}</strong></td>
+                                    <td>
+                                        <span class="badge 
+    {% if pred.predicted_label == 'Fail' %}bg-danger
+    {% elif pred.predicted_label == 'Pass' %}bg-success
+    {% else %}bg-warning{% endif %}">
+                                            {{ pred.predicted_label }}
+                                        </span>
+                                    </td>
+                                    <td>{{ pred.attendance }}%</td>
+                                    <td>{{ pred.study_hours }}</td>
+                                    <td>{{ pred.past_grade }}%</td>
+                                    <td>
+                                        {% if pred.predicted_label == 'Fail' %}
+                                            {{ "%.0f"|format((pred.prob_fail or 0) * 100) }}%
+                                        {% elif pred.predicted_label == 'Pass' %}
+                                            {{ "%.0f"|format((pred.prob_pass or 0) * 100) }}%
+                                        {% else %}
+                                            {{ "%.0f"|format((pred.prob_distinction or 0) * 100) }}%
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ pred.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                                    <td>
+                                        <button type="button" class="btn btn-sm btn-info text-white" 
+                                                data-bs-toggle="modal" data-bs-target="#detailModal{{ pred.id }}">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                        <form method="POST" action="{{ url_for('delete_prediction', prediction_id=pred.id) }}" 
+                                              style="display: inline;" onsubmit="return confirm('Delete this prediction?');">
+                                            <button type="submit" class="btn btn-sm btn-danger">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+
+                                <!-- Detail Modal -->
+                                <div class="modal fade" id="detailModal{{ pred.id }}" tabindex="-1">
+                                    <div class="modal-dialog modal-lg">
+                                        <div class="modal-content">
+                                            <div class="modal-header" style="background: linear-gradient(135deg, #667eea, #764ba2); color: white;">
+                                                <h5 class="modal-title">
+                                                    <i class="bi bi-info-circle"></i> Prediction Details - {{ pred.matric_no }}
+                                                </h5>
+                                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <div class="row">
+                                                    <div class="col-md-6">
+                                                        <h6 class="mb-3">Input Features:</h6>
+                                                        <ul class="list-group">
+                                                            <li class="list-group-item d-flex justify-content-between">
+                                                                <span><i class="bi bi-clock text-primary"></i> Study Hours</span>
+                                                                <strong>{{ pred.study_hours }}</strong>
+                                                            </li>
+                                                            <li class="list-group-item d-flex justify-content-between">
+                                                                <span><i class="bi bi-calendar-check text-success"></i> Attendance</span>
+                                                                <strong>{{ pred.attendance }}%</strong>
+                                                            </li>
+                                                            <li class="list-group-item d-flex justify-content-between">
+                                                                <span><i class="bi bi-moon text-info"></i> Sleep Hours</span>
+                                                                <strong>{{ pred.sleep_hours }}</strong>
+                                                            </li>
+                                                            <li class="list-group-item d-flex justify-content-between">
+                                                                <span><i class="bi bi-trophy text-warning"></i> Past Grade</span>
+                                                                <strong>{{ pred.past_grade }}%</strong>
+                                                            </li>
+                                                            <li class="list-group-item d-flex justify-content-between">
+                                                                <span><i class="bi bi-file-text text-primary"></i> Assignments Avg</span>
+                                                                <strong>{{ pred.assignments_avg }}%</strong>
+                                                            </li>
+                                                            <li class="list-group-item d-flex justify-content-between">
+                                                                <span><i class="bi bi-chat-dots text-success"></i> Participation</span>
+                                                                <strong>{{ pred.participation }}/10</strong>
+                                                            </li>
+                                                            <li class="list-group-item d-flex justify-content-between">
+                                                                <span><i class="bi bi-wifi text-info"></i> Internet Access</span>
+                                                                <strong>{{ 'Yes' if pred.internet_access == 1 else 'No' }}</strong>
+                                                            </li>
+                                                        </ul>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <h6 class="mb-3">Prediction Result:</h6>
+                                                        <div class="text-center mb-3">
+                                                            <h3>
+                                                                <span class="badge 
+    {% if pred.predicted_label == 'Fail' %}bg-danger
+    {% elif pred.predicted_label == 'Pass' %}bg-success
+    {% else %}bg-warning{% endif %}">
+                                                                    {{ pred.predicted_label }}
+                                                                </span>
+                                                            </h3>
+                                                        </div>
+
+                                                        <h6 class="mb-3">Probabilities:</h6>
+                                                        <div class="mb-3">
+                                                            <small>Fail: {{ "%.2f"|format(pred.prob_fail * 100) }}%</small>
+                                                            <div class="progress" style="height: 20px;">
+                                                                <div class="progress-bar bg-danger" 
+                                                                     style="width: {{ pred.prob_fail * 100 }}%"></div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="mb-3">
+                                                            <small>Pass: {{ "%.2f"|format(pred.prob_pass * 100) }}%</small>
+                                                            <div class="progress" style="height: 20px;">
+                                                                <div class="progress-bar bg-success" 
+                                                                     style="width: {{ pred.prob_pass * 100 }}%"></div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="mb-3">
+                                                            <small>Distinction: {{ "%.2f"|format(pred.prob_distinction * 100) }}%</small>
+                                                            <div class="progress" style="height: 20px;">
+                                                                <div class="progress-bar bg-warning" 
+                                                                     style="width: {{ pred.prob_distinction * 100 }}%"></div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </form>
+            </div>
+        </div>
+        {% else %}
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-inbox" style="font-size: 5rem; color: #cbd5e1;"></i>
+                <h4 class="mt-3 text-muted">No Records Found</h4>
+                <p class="text-muted">No predictions match your filters. Try adjusting your search criteria.</p>
+                <a href="{{ url_for('lecturer_import') }}" class="btn btn-primary mt-3">
+                    <i class="bi bi-upload"></i> Import Students
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    function toggleSelectAll() {
+        const selectAll = document.getElementById('selectAll');
+        const checkboxes = document.querySelectorAll('.predCheckbox');
+        checkboxes.forEach(cb => cb.checked = selectAll.checked);
+        updateBulkDeleteBtn();
+    }
+
+    function updateBulkDeleteBtn() {
+        const checkboxes = document.querySelectorAll('.predCheckbox:checked');
+        const bulkDeleteBtn = document.getElementById('bulkDeleteBtn');
+        bulkDeleteBtn.disabled = checkboxes.length === 0;
+    }
+
+    function bulkDelete() {
+        const checkboxes = document.querySelectorAll('.predCheckbox:checked');
+        if (checkboxes.length === 0) {
+            alert('Please select at least one record to delete.');
+            return;
+        }
+        
+        if (confirm(`Delete ${checkboxes.length} selected record(s)?`)) {
+            document.getElementById('bulkDeleteForm').submit();
+        }
+    }
+</script>
+{% endblock %}

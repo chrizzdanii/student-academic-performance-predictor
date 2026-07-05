@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block title %}Bulk Import{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="content-wrapper">
+        <h2 class="mb-4 fw-bold">
+            <i class="bi bi-upload"></i> Bulk Import Students
+        </h2>
+
+        <div class="row g-4">
+            <!-- Instructions -->
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-info-circle"></i> Instructions</h5>
+                    </div>
+                    <div class="card-body">
+                        <h6 class="mb-3">Required Columns:</h6>
+                        <ol class="small">
+                            <li><code>Matric_No</code></li>
+                            <li><code>study_hours</code></li>
+                            <li><code>attendance</code></li>
+                            <li><code>sleep_hours</code></li>
+                            <li><code>past_grade</code></li>
+                            <li><code>assignments_avg</code></li>
+                            <li><code>participation</code></li>
+                            <li><code>internet_access</code></li>
+                        </ol>
+
+                        <div class="alert alert-info small mt-3">
+                            <i class="bi bi-lightbulb"></i> 
+                            <strong>Optional:</strong> <code>hostel_resident</code> 
+                            (will be stored but not used for predictions)
+                        </div>
+
+                        <h6 class="mb-2 mt-4">Data Validation:</h6>
+                        <ul class="small">
+                            <li>Attendance: 0-100</li>
+                            <li>Participation: 0-10</li>
+                            <li>Internet Access: 0 or 1</li>
+                            <li>All numeric values required</li>
+                        </ul>
+
+                        <div class="mt-4">
+                            <a href="{{ url_for('download_template') }}" class="btn btn-warning w-100 text-white">
+                                <i class="bi bi-download"></i> Download Template
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upload Form -->
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-file-earmark-arrow-up"></i> Upload File</h5>
+                    </div>
+                    <div class="card-body">
+                        <form method="POST" action="{{ url_for('lecturer_import') }}" enctype="multipart/form-data" id="uploadForm">
+                            <div class="mb-4">
+                                <label for="file" class="form-label">
+                                    <i class="bi bi-file-earmark-spreadsheet"></i> Select Excel or CSV File
+                                </label>
+                                <input type="file" class="form-control form-control-lg" id="file" name="file" 
+                                       accept=".xlsx,.csv" required onchange="showFileName()">
+                                <div class="form-text">Supported formats: .xlsx, .csv (Max size: 16MB)</div>
+                            </div>
+
+                            <div id="fileInfo" class="alert alert-secondary d-none mb-4">
+                                <i class="bi bi-file-earmark-check"></i> 
+                                <strong>Selected file:</strong> <span id="fileName"></span>
+                            </div>
+
+                            <div class="d-flex gap-3">
+                                <button type="submit" class="btn btn-primary btn-lg" id="uploadBtn">
+                                    <i class="bi bi-upload"></i> Upload and Process
+                                </button>
+                                <button type="button" class="btn btn-secondary btn-lg" onclick="window.location.href='{{ url_for('lecturer_dashboard') }}'">
+                                    <i class="bi bi-x-circle"></i> Cancel
+                                </button>
+                            </div>
+                        </form>
+
+                        <!-- Loading Indicator -->
+                        <div id="loadingIndicator" class="d-none mt-4 text-center">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <p class="mt-2">Processing file... Please wait.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Example Preview -->
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-eye"></i> Example Data Format</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-sm table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>Matric_No</th>
+                                        <th>study_hours</th>
+                                        <th>attendance</th>
+                                        <th>sleep_hours</th>
+                                        <th>past_grade</th>
+                                        <th>assignments_avg</th>
+                                        <th>participation</th>
+                                        <th>internet_access</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>DU/CSC/21/001</td>
+                                        <td>5.0</td>
+                                        <td>85.0</td>
+                                        <td>7.0</td>
+                                        <td>65.0</td>
+                                        <td>70.0</td>
+                                        <td>7</td>
+                                        <td>1</td>
+                                    </tr>
+                                    <tr>
+                                        <td>DU/CSC/21/002</td>
+                                        <td>3.5</td>
+                                        <td>70.0</td>
+                                        <td>6.0</td>
+                                        <td>55.0</td>
+                                        <td>60.0</td>
+                                        <td>5</td>
+                                        <td>0</td>
+                                    </tr>
+                                    <tr>
+                                        <td>DU/CSC/21/003</td>
+                                        <td>7.0</td>
+                                        <td>95.0</td>
+                                        <td>8.0</td>
+                                        <td>80.0</td>
+                                        <td>85.0</td>
+                                        <td>9</td>
+                                        <td>1</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tips -->
+                <div class="card mt-4" style="background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%); border: 2px solid #e2e8f0;">
+                    <div class="card-body">
+                        <h6><i class="bi bi-lightbulb text-warning"></i> Pro Tips:</h6>
+                        <ul class="mb-0 small">
+                            <li>Column names are case-sensitive and must match exactly</li>
+                            <li>Remove any extra spaces in column headers</li>
+                            <li>Ensure all required cells have values (no blanks)</li>
+                            <li>Use numeric values only (no text in numeric columns)</li>
+                            <li>System will report which rows were skipped and why</li>
+                            <li>Successfully imported predictions will appear in the student list</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function showFileName() {
+        const fileInput = document.getElementById('file');
+        const fileInfo = document.getElementById('fileInfo');
+        const fileName = document.getElementById('fileName');
+        
+        if (fileInput.files.length > 0) {
+            fileName.textContent = fileInput.files[0].name;
+            fileInfo.classList.remove('d-none');
+        }
+    }
+
+    // Show loading indicator on submit
+    document.getElementById('uploadForm').addEventListener('submit', function() {
+        document.getElementById('uploadBtn').disabled = true;
+        document.getElementById('loadingIndicator').classList.remove('d-none');
+    });
+</script>
+{% endblock %}

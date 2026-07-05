@@ -1,0 +1,277 @@
+{% extends "base.html" %}
+
+{% block title %}Lecturer Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="content-wrapper">
+        <h2 class="mb-4 fw-bold">
+            <i class="bi bi-speedometer2"></i> Lecturer Dashboard
+        </h2>
+
+        <!-- Statistics Cards -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-3">
+                <div class="card stat-card">
+                    <div class="card-body">
+                        <div class="stat-number" style="color: #667eea;">{{ stats.total_students }}</div>
+                        <div class="stat-label">Total Students</div>
+                        <i class="bi bi-people" style="position: absolute; right: 20px; top: 20px; font-size: 3rem; opacity: 0.1;"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card stat-card success">
+                    <div class="card-body">
+                        <div class="stat-number text-success">{{ stats.pass }}</div>
+                        <div class="stat-label">Pass Predictions</div>
+                        <i class="bi bi-check-circle" style="position: absolute; right: 20px; top: 20px; font-size: 3rem; opacity: 0.1;"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card stat-card danger">
+                    <div class="card-body">
+                        <div class="stat-number text-danger">{{ stats.fail }}</div>
+                        <div class="stat-label">At-Risk Students</div>
+                        <i class="bi bi-exclamation-triangle" style="position: absolute; right: 20px; top: 20px; font-size: 3rem; opacity: 0.1;"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card stat-card warning">
+                    <div class="card-body">
+                        <div class="stat-number text-warning">{{ stats.distinction }}</div>
+                        <div class="stat-label">Distinctions</div>
+                        <i class="bi bi-trophy" style="position: absolute; right: 20px; top: 20px; font-size: 3rem; opacity: 0.1;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <!-- Charts -->
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <h4 class="mb-0"><i class="bi bi-bar-chart"></i> Performance Distribution</h4>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="performanceChart" style="max-height: 300px;"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <h4 class="mb-0"><i class="bi bi-pie-chart"></i> Percentage Breakdown</h4>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="pieChart" style="max-height: 300px;"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if model_info and model_info.feature_importances %}
+        <div class="row g-4 mb-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h4 class="mb-0"><i class="bi bi-graph-up"></i> Feature Importance Analysis</h4>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-muted mb-4">Factors that most influence student performance predictions:</p>
+                        {% for item in model_info.feature_importances %}
+                        <div class="feature-importance-item">
+                            <div style="width: 200px;">
+                                <strong>{{ item.feature.replace('_', ' ').title() }}</strong>
+                            </div>
+                            <div style="flex: 1; margin: 0 15px;">
+                                <div class="feature-importance-bar" style="width: {{ item.importance * 100 }}%"></div>
+                            </div>
+                            <div style="width: 80px; text-align: right;">
+                                {{ "%.2f"|format(item.importance * 100) }}%
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Quick Actions -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h4 class="mb-0"><i class="bi bi-lightning"></i> Quick Actions</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-3">
+                                <a href="{{ url_for('lecturer_import') }}" class="btn btn-primary w-100 btn-lg">
+                                    <i class="bi bi-upload"></i> Import Students
+                                </a>
+                            </div>
+                            <div class="col-md-3">
+                                <a href="{{ url_for('lecturer_students') }}" class="btn btn-info w-100 btn-lg text-white">
+                                    <i class="bi bi-table"></i> View All Records
+                                </a>
+                            </div>
+                            <div class="col-md-3">
+                                <a href="{{ url_for('lecturer_export') }}" class="btn btn-success w-100 btn-lg">
+                                    <i class="bi bi-download"></i> Export Data
+                                </a>
+                            </div>
+                            <div class="col-md-3">
+                                <a href="{{ url_for('lecturer_create_student') }}" class="btn btn-warning w-100 btn-lg text-white">
+
+                                    <i class="bi bi-person-plus"></i> Create Student
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Predictions -->
+        {% if recent_predictions %}
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0"><i class="bi bi-clock-history"></i> Recent Predictions</h4>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Matric No</th>
+                                <th>Prediction</th>
+                                <th>Attendance</th>
+                                <th>Study Hours</th>
+                                <th>Past Grade</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for pred in recent_predictions %}
+                            <tr>
+                                <td><strong>{{ pred.matric_no }}</strong></td>
+                                <td>
+                                    <span class="badge badge-{{ pred.predicted_label|lower }}">
+                                        {{ pred.predicted_label }}
+                                    </span>
+                                </td>
+                                <td>{{ pred.attendance }}%</td>
+                                <td>{{ pred.study_hours }} hrs</td>
+                                <td>{{ pred.past_grade }}%</td>
+                                <td>{{ pred.created_at if pred.created_at is string else pred.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Model Information -->
+        {% if model_info %}
+        <div class="card mt-4">
+            <div class="card-header">
+                <h4 class="mb-0"><i class="bi bi-cpu"></i> Model Information</h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Number of Features:</strong> {{ model_info.n_features }}</p>
+                        <p><strong>Number of Classes:</strong> {{ model_info.n_classes }}</p>
+                        <p><strong>Classes:</strong> {{ model_info.classes|join(', ') }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <a href="{{ url_for('download_model') }}" class="btn btn-outline-primary me-2">
+                            <i class="bi bi-download"></i> Download Model
+                        </a>
+                        <a href="{{ url_for('download_encoder') }}" class="btn btn-outline-secondary">
+                            <i class="bi bi-download"></i> Download Encoder
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    // Performance Bar Chart
+    const ctxBar = document.getElementById('performanceChart').getContext('2d');
+    new Chart(ctxBar, {
+        type: 'bar',
+        data: {
+            labels: ['Fail', 'Pass', 'Distinction'],
+            datasets: [{
+                label: 'Number of Students',
+                data: [{{ stats.fail }}, {{ stats.pass }}, {{ stats.distinction }}],
+                backgroundColor: ['#ef4444', '#22c55e', '#f59e0b'],
+                borderWidth: 0,
+                borderRadius: 10
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0
+                    }
+                }
+            }
+        }
+    });
+
+    // Pie Chart
+    const ctxPie = document.getElementById('pieChart').getContext('2d');
+    new Chart(ctxPie, {
+        type: 'doughnut',
+        data: {
+            labels: ['Fail', 'Pass', 'Distinction'],
+            datasets: [{
+                data: [{{ stats.fail }}, {{ stats.pass }}, {{ stats.distinction }}],
+                backgroundColor: ['#ef4444', '#22c55e', '#f59e0b'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        font: {
+                            size: 14
+                        },
+                        padding: 20
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}
