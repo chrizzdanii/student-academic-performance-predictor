@@ -7,3 +7,4 @@ pandas
 joblib
 openpyxl
 psycopg[binary]==3.2.9
+psycopg2-binary
