@@ -15,7 +15,7 @@ import json
 
 # Initialize Flask app
 app = Flask(__name__)
-app.config['SECRET_KEY'] = 'dominion-university-ml-project-2025-secure-key'
+app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'dominion-university-ml-project-2025-secure-key')
 app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get('DATABASE_URL')
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 app.config['UPLOAD_FOLDER'] = '/tmp/uploads'
