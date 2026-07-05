@@ -1202,10 +1202,15 @@ def init_db():
 # MAIN
 # ============================================================================
 
-with app.app_context():
-    db.create_all()
+try:
+    with app.app_context():
+        db.create_all()
+    app.logger.info("Database tables checked/created successfully.")
+except Exception as e:
+    app.logger.error(f"Database init failed: {e}")
 
-load_model()
-
-if __name__ == '__main__':
-    app.run(debug=True)
+try:
+    load_model()
+    app.logger.info("Model load attempted.")
+except Exception as e:
+    app.logger.error(f"Model load failed: {e}")
