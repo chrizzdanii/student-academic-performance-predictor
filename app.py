@@ -1195,6 +1195,15 @@ def download_encoder():
         flash(f'Error downloading encoder: {str(e)}', 'danger')
         return redirect(url_for('lecturer_dashboard'))
 
+@app.route('/debug-db-user')
+def debug_db_user():
+    url = app.config.get('SQLALCHEMY_DATABASE_URI', '')
+    if '@' in url and '://' in url:
+        scheme, rest = url.split('://', 1)
+        creds, host = rest.rsplit('@', 1)
+        user = creds.split(':', 1)[0]
+        return f"user={user}, host={host}"
+    return "no url configured"
 
 # ============================================================================
 # ERROR HANDLERS
