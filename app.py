@@ -22,13 +22,21 @@ app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'dominion-university-ml-
 
 def sanitize_db_url(url):
     """Fix DATABASE_URL if the password contains unescaped special characters like @ or ]"""
-    if not url:
+    if not url or '://' not in url:
         return url
-    match = re.match(r'^(postgresql(?:\+psycopg2)?://)([^:]+):(.+)@([^@]+)$', url)
-    if match:
-        scheme, user, pwd, hostpart = match.groups()
-        return f"{scheme}{user}:{quote_plus(pwd)}@{hostpart}"
-    return url
+
+    scheme, rest = url.split('://', 1)
+
+    if '@' not in rest:
+        return url  # no credentials present, nothing to fix
+
+    creds, host_part = rest.rsplit('@', 1)  # split on the LAST @ (real boundary)
+
+    if ':' not in creds:
+        return url  # no password to encode
+
+    user, pwd = creds.split(':', 1)
+    return f"{scheme}://{user}:{quote_plus(pwd)}@{host_part}"
 
 
 app.config['SQLALCHEMY_DATABASE_URI'] = sanitize_db_url(os.environ.get('DATABASE_URL'))
